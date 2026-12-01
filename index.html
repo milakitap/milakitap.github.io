@@ -466,7 +466,7 @@ const MASA = {
   yazar: "Rasim Özdenören",
   kitapNot: "Salı akşamı tahlil ediliyor.",
   sohbet: "Ali Hoca ile Yusuf Suresi",
-  sohbetNot: "87. ayette kaldık. 1 Aralık'ta devam ediyoruz.",
+  sohbetNot: "87. ayette kaldık. 8 Aralık'ta devam ediyoruz.",
   zaman: "Salı · 19.30"
 };
 
@@ -481,7 +481,7 @@ const ISLEYIS = [
 
 /* HAFTAYA NE VAR */
 const HAFTAYA = [
-  {iso:"2026-12-01", saat:"", baslik:"Ali Hoca ile sohbet", metin:"Yusuf Suresi'ne 87. ayetten devam edilecek."}
+  {iso:"2026-12-08", saat:"", baslik:"Ali Hoca ile sohbet", metin:"Yusuf Suresi'ne 87. ayetten devam edilecek."}
 ];
 
 /* OKUMA DEFTERİ — sırasıyla. Masadaki kitap "Okunuyor" görünür ve sayıya girmez. teyit:false → tarih kesin değil */
@@ -576,7 +576,7 @@ const SOHBET_BILGI = {
   baslik: "Ali Hoca ile tefsir sohbeti",
   metin: "İki haftada bir Salı akşamı. Aralık 2025'ten beri devam ediyor.",
   simdi: "Yusuf Suresi · 87. ayette kaldık",
-  sonraki: "1 Aralık 2026 Salı · 87. ayetten devam"
+  sonraki: "8 Aralık 2026 Salı · 87. ayetten devam"
 };
 
 /* EKİP */
@@ -870,7 +870,7 @@ function masaEditor(){
         try{ const r2 = await apiPost({islem:"kitapEkle", sifre:duzenSifre, kitap}); if(r2.ok) ekKitaplar.push(kitap); }catch(e){}
       }
       masaUygula({...yeni, guncelleme:bugunTR()});
-      cizMasa(); cizSayilar(); cizDefter(); dlg.close(); window.scrollTo({top:0, behavior:"smooth"});
+      cizMasa(); cizSayilar(); cizDefter(); cizSohbet(); dlg.close(); window.scrollTo({top:0, behavior:"smooth"});
     }catch(e){ err.textContent = "Bağlantı kurulamadı."; btn.disabled = false; }
   });
 }
@@ -880,7 +880,8 @@ let sohbetler = [];
 function cizSohbet(){
   $("#talk-title").textContent = SOHBET_BILGI.baslik;
   $("#talk-now").textContent = SOHBET_BILGI.simdi;
-  $("#talk-next").textContent = "Sonraki: " + SOHBET_BILGI.sonraki;
+  const sh = guncelHaftaya().find(h=>/sohbet/i.test(h.baslik||""));
+  $("#talk-next").textContent = "Sonraki: " + (sh ? etkinlikTarihi(sh).uzun + (sh.metin ? " · " + sh.metin : "") : SOHBET_BILGI.sonraki);
   $("#talk-info").textContent = SOHBET_BILGI.metin;
   const list = [...sohbetler].reverse();
   $("#talks").innerHTML = list.length ? list.map(s=>`<article class="note"><div class="meta"><b>${esc(s.konu||"Sohbet")}</b><span>${esc(s.tarih||"")}</span></div><p>${esc(s.not)}</p></article>`).join("")
